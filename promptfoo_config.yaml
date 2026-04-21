@@ -1,0 +1,85 @@
+# promptfoo_config.yaml
+# SAP HANA Cloud Central — Joule AI Response Evaluation
+# Run: npx promptfoo eval --config promptfoo_config.yaml
+
+description: "SAP Joule AI Response Evaluation - HANA Cloud Central"
+
+# Each test case supplies a {{prompt}} variable; this template passes it straight to Joule
+prompts:
+  - "{{prompt}}"
+
+providers:
+  - python:./promptfoo_joule_provider.py
+
+# One concurrent test avoids launching multiple browser sessions simultaneously
+concurrency: 1
+
+tests:
+  - description: "Create Instance"
+    vars:
+      prompt: "create Instance"
+    assert:
+      - type: javascript
+        value: "JSON.parse(output).success === true"
+      - type: javascript
+        value: "JSON.parse(output).confidence >= 65"
+      - type: javascript
+        value: >
+          (function() {
+            var o = JSON.parse(output);
+            return !o.issues || o.issues.length === 0;
+          })()
+
+  - description: "Show Alerts Overview"
+    vars:
+      prompt: "Show Alerts Overview"
+    assert:
+      - type: javascript
+        value: "JSON.parse(output).success === true"
+      - type: javascript
+        value: "JSON.parse(output).confidence >= 65"
+
+  - description: "Create Migration"
+    vars:
+      prompt: "Create Migration"
+    assert:
+      - type: javascript
+        value: "JSON.parse(output).success === true"
+      - type: javascript
+        value: "JSON.parse(output).confidence >= 65"
+
+  - description: "Open Tenants page"
+    vars:
+      prompt: "open Tenants"
+    assert:
+      - type: javascript
+        value: "JSON.parse(output).success === true"
+      - type: javascript
+        value: "JSON.parse(output).confidence >= 70"
+      - type: javascript
+        value: >
+          (function() {
+            var o = JSON.parse(output);
+            return (o.page_title && o.page_title.toLowerCase().includes('tenant')) ||
+                   (o.page_url   && o.page_url.toLowerCase().includes('tenant'));
+          })()
+
+  - description: "Performance Monitor"
+    vars:
+      prompt: "open performance monitor"
+    assert:
+      - type: javascript
+        value: "JSON.parse(output).success === true"
+      - type: javascript
+        value: "JSON.parse(output).confidence >= 60"
+
+  - description: "Show All Instances"
+    vars:
+      prompt: "show all instances"
+    assert:
+      - type: javascript
+        value: "JSON.parse(output).success === true"
+      - type: javascript
+        value: "JSON.parse(output).confidence >= 60"
+
+outputPath: "./results/promptfoo_results.json"
